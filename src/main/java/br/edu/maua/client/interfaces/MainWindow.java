@@ -80,6 +80,7 @@ public class MainWindow extends JFrame {
     private JMenuItem endTripMenuItem;
     private String sessionToken;
     private String driverName;
+    private String userRole;
     private boolean driverAccess;
     private boolean vehicleRequestInFlight;
     private Long activeTripId;
@@ -193,6 +194,14 @@ public class MainWindow extends JFrame {
         driverMenu.add(startTripMenuItem);
         driverMenu.add(updateLocationMenuItem);
         driverMenu.add(endTripMenuItem);
+
+        if ("ADMIN".equals(userRole)) {
+            JMenu adminMenu = new JMenu("Administração");
+            JMenuItem manageTables = new JMenuItem("Gerenciar tabelas");
+            manageTables.addActionListener(event -> new AdminWindow(sessionToken).setVisible(true));
+            adminMenu.add(manageTables);
+            menuBar.add(adminMenu);
+        }
 
         JMenu languageMenu = new JMenu(text.getString("menu.language"));
         for (Locale supported : SUPPORTED_LOCALES) {
@@ -374,7 +383,8 @@ public class MainWindow extends JFrame {
             JsonObject result = response.getAsJsonObject(Protocol.DATA);
             sessionToken = value(result, "token");
             driverName = value(result, "name");
-            driverAccess = "DRIVER".equals(value(result, "role"));
+            userRole = value(result, "role");
+            driverAccess = "DRIVER".equals(userRole);
             activeTripId = result.has("activeTripId") && !result.get("activeTripId").isJsonNull()
                     ? result.get("activeTripId").getAsLong() : null;
             buildWindow();

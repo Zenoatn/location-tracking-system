@@ -11,13 +11,20 @@ import java.util.Optional;
 public class UserDao {
 
     public void createDriver(String name, String email, String passwordHash) throws SQLException {
-        String sql = "INSERT INTO users (name, email, password_hash, role, active) "
-                + "VALUES (?, ?, ?, 'DRIVER', TRUE)";
+        createAccount(name, email, passwordHash, "DRIVER");
+    }
+
+    public void createAccount(String name, String email, String passwordHash, String role) throws SQLException {
+        if (!"DRIVER".equals(role) && !"ADMIN".equals(role)) {
+            throw new IllegalArgumentException("Perfil de conta inválido.");
+        }
+        String sql = "INSERT INTO users (name, email, password_hash, role, active) VALUES (?, ?, ?, ?, TRUE)";
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, name);
             statement.setString(2, email);
             statement.setString(3, passwordHash);
+            statement.setString(4, role);
             statement.executeUpdate();
         }
     }

@@ -22,6 +22,12 @@ public class Protocol {
     public static final String GET_SCHEDULE = "GET_SCHEDULE";
     public static final String END_TRIP = "END_TRIP";
 
+    public static final String GET_ADMIN_TABLES = "GET_ADMIN_TABLES";
+    public static final String ADMIN_LIST_RECORDS = "ADMIN_LIST_RECORDS";
+    public static final String ADMIN_CREATE_RECORD = "ADMIN_CREATE_RECORD";
+    public static final String ADMIN_UPDATE_RECORD = "ADMIN_UPDATE_RECORD";
+    public static final String ADMIN_DELETE_RECORD = "ADMIN_DELETE_RECORD";
+
     public static final String OK = "OK";
     public static final String ERROR_STATUS = "ERROR";
 

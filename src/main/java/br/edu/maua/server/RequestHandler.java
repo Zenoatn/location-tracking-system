@@ -3,6 +3,7 @@ package br.edu.maua.server;
 
 import br.edu.maua.common.protocol.Protocol;
 import br.edu.maua.server.services.AuthService;
+import br.edu.maua.server.services.AdminDataService;
 import br.edu.maua.server.services.OperationException;
 import br.edu.maua.server.services.TripService;
 import br.edu.maua.server.services.TransportService;
@@ -23,6 +24,7 @@ public class RequestHandler {
     private final TransportService transportService;
     private final AuthService authService;
     private final TripService tripService;
+    private final AdminDataService adminDataService;
 
     public RequestHandler() {
         this(new TransportService(), new AuthService(), new TripService());
@@ -32,6 +34,7 @@ public class RequestHandler {
         this.transportService = transportService;
         this.authService = authService;
         this.tripService = tripService;
+        this.adminDataService = new AdminDataService();
     }
 
     public String process(String request) {
@@ -62,6 +65,14 @@ public class RequestHandler {
                 case Protocol.START_TRIP -> startTrip(requestId, data);
                 case Protocol.UPDATE_LOCATION -> updateLocation(requestId, data);
                 case Protocol.END_TRIP -> endTrip(requestId, data);
+                case Protocol.GET_ADMIN_TABLES -> success(requestId,
+                        adminDataService.listTables(requiredString(data, "token")));
+                case Protocol.ADMIN_LIST_RECORDS -> success(requestId,
+                        adminDataService.listRecords(requiredString(data, "token"),
+                                requiredString(data, "table")));
+                case Protocol.ADMIN_CREATE_RECORD -> adminCreate(requestId, data);
+                case Protocol.ADMIN_UPDATE_RECORD -> adminUpdate(requestId, data);
+                case Protocol.ADMIN_DELETE_RECORD -> adminDelete(requestId, data);
                 default -> error(requestId, Protocol.UNKNOWN_OPERATION, "Operação desconhecida.");
             };
         } catch (OperationException exception) {
@@ -77,6 +88,35 @@ public class RequestHandler {
         } catch (IllegalArgumentException exception) {
             return error(requestId, "VALIDATION_ERROR", "Um ou mais filtros da consulta são inválidos.");
         }
+    }
+
+    private String adminCreate(String requestId, JsonObject requestData)
+            throws OperationException, java.sql.SQLException, GeneralSecurityException {
+        adminDataService.createRecord(requiredString(requestData, "token"),
+                requiredString(requestData, "table"), objectField(requestData, "values"));
+        return success(requestId, new JsonObject());
+    }
+
+    private String adminUpdate(String requestId, JsonObject requestData)
+            throws OperationException, java.sql.SQLException, GeneralSecurityException {
+        adminDataService.updateRecord(requiredString(requestData, "token"),
+                requiredString(requestData, "table"), requiredLong(requestData, "id"),
+                objectField(requestData, "values"));
+        return success(requestId, new JsonObject());
+    }
+
+    private String adminDelete(String requestId, JsonObject requestData)
+            throws OperationException, java.sql.SQLException {
+        adminDataService.deleteRecord(requiredString(requestData, "token"),
+                requiredString(requestData, "table"), requiredLong(requestData, "id"));
+        return success(requestId, new JsonObject());
+    }
+
+    private JsonObject objectField(JsonObject object, String name) {
+        if (!object.has(name) || !object.get(name).isJsonObject()) {
+            throw new IllegalArgumentException(name + " must be an object.");
+        }
+        return object.getAsJsonObject(name);
     }
 
     private String activeVehicles(String requestId) throws java.sql.SQLException {

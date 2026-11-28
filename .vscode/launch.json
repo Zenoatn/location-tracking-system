@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "type": "java", "name": "Servidor local", "request": "launch", "mainClass": "br.edu.maua.server.Server", "projectName": "location-tracking-system", "envFile": "${workspaceFolder}/.env" },
+    { "type": "java", "name": "Criar conta (motorista/admin)", "request": "launch", "mainClass": "br.edu.maua.datamanager.DriverAccountSetup", "projectName": "location-tracking-system", "envFile": "${workspaceFolder}/.env" },
+    { "type": "java", "name": "Cliente local", "request": "launch", "mainClass": "br.edu.maua.client.ClientApp", "projectName": "location-tracking-system", "envFile": "${workspaceFolder}/.env" }
+  ]
+}

@@ -6,6 +6,7 @@ import java.awt.GridLayout;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
 import javax.swing.JFrame;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -25,8 +26,11 @@ public class DriverAccountSetup {
         JTextField email = new JTextField(24);
         JPasswordField password = new JPasswordField(24);
         JPasswordField confirmation = new JPasswordField(24);
+        JComboBox<String> role = new JComboBox<>(new String[] {"DRIVER", "ADMIN"});
         JPanel fields = new JPanel(new GridLayout(0, 1, 6, 6));
-        fields.add(new JLabel("Nome do motorista"));
+        fields.add(new JLabel("Perfil da conta"));
+        fields.add(role);
+        fields.add(new JLabel("Nome"));
         fields.add(name);
         fields.add(new JLabel("E-mail"));
         fields.add(email);
@@ -59,7 +63,7 @@ public class DriverAccountSetup {
                 throw new IllegalArgumentException("As senhas devem coincidir e ter ao menos 10 caracteres.");
             }
             String hash = CryptoUtil.hashPassword(secret);
-            new UserDao().createDriver(cleanName, cleanEmail, hash);
+            new UserDao().createAccount(cleanName, cleanEmail, hash, role.getSelectedItem().toString());
             JOptionPane.showMessageDialog(null, "Conta criada com segurança.",
                     "Cadastro concluído", JOptionPane.INFORMATION_MESSAGE);
         } catch (IllegalArgumentException | GeneralSecurityException exception) {
