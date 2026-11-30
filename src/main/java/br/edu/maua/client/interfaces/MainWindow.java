@@ -1,6 +1,7 @@
 package br.edu.maua.client.interfaces;
 
 import br.edu.maua.client.communication.ServerClient;
+import br.edu.maua.client.util.AppIcon;
 import br.edu.maua.common.protocol.Protocol;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -87,6 +88,8 @@ public class MainWindow extends JFrame {
 
     public MainWindow() {
         setTitle(text.getString("app.title"));
+
+        AppIcon.apply(this, "db.png");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(980, 620);
         setLocationRelativeTo(null);

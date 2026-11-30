@@ -1,6 +1,7 @@
 package br.edu.maua.client.interfaces;
 
 import br.edu.maua.client.communication.ServerClient;
+import br.edu.maua.client.util.AppIcon;
 import br.edu.maua.common.protocol.Protocol;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -45,6 +46,8 @@ public class AdminWindow extends JFrame {
 
     public AdminWindow(String sessionToken) {
         this.sessionToken = sessionToken;
+
+        AppIcon.apply(this, "db.png");
         setTitle("Administração de dados");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setSize(1000, 650);
