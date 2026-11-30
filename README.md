@@ -126,28 +126,27 @@ mvn clean compile
 
 ### Configurar o banco de dados
 
-Criar o banco MySQL:
+O projeto inclui os scripts necessários em `database/`:
 
 ```sql
 CREATE DATABASE location_tracking;
 ```
 
 Execute `database/schema.sql` em uma instalação nova. Para atualizar uma instalação criada com o schema anterior, siga a migração descrita em `database/README.md`.
+1. Inicie o MySQL Server e conecte-se pelo MySQL Workbench.
+2. Abra e execute `database/schema.sql`. Ele cria o banco `location_tracking` e as cinco tabelas do sistema.
+3. Para carregar veículos e horários de demonstração, execute `database/sample-data.sql` (opcional).
+4. Abra `database/create-app-user.sql`, substitua o marcador de senha por uma senha forte local e execute-o usando uma conta administradora do MySQL. Ele cria um usuário dedicado com somente permissões `SELECT`, `INSERT`, `UPDATE` e `DELETE` no schema do projeto.
 
 ### Configurar variáveis de ambiente
 
-No PowerShell:
+O Java não lê arquivos `.env` sozinho. As configurações de execução do VS Code deste projeto carregam `.env` por meio do depurador Java. Em PowerShell, crie seu arquivo local a partir do exemplo:
 
 ```powershell
-$env:DB_URL="jdbc:mysql://localhost:3306/location_tracking?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
-$env:DB_USER="root"
-$env:DB_PASSWORD="SUA_SENHA"
-$env:SERVER_HOST="localhost"
-$env:SERVER_PORT="5000"
-$env:SERVER_TLS_ENABLED="false"
+Copy-Item .env.example .env
 ```
 
-As credenciais não devem ser adicionadas ao código-fonte ou ao GitHub.
+Edite `.env` e defina a mesma senha local configurada em `database/create-app-user.sql`. O arquivo `.env` é ignorado pelo Git e não deve ser enviado ao repositório. Não coloque credenciais no código-fonte.
 
 ### Executar localmente no VS Code
 
@@ -158,8 +157,14 @@ As credenciais não devem ser adicionadas ao código-fonte ou ao GitHub.
 5. Execute `br.edu.maua.client.driver.DriverApp` para o colaborador ou `br.edu.maua.client.passenger.PassengerApp` para o passageiro. `br.edu.maua.client.ClientApp` permanece disponível como interface legada.
 
 Para uma conexão remota, configure `SERVER_TLS_ENABLED=true` no cliente e no servidor. O servidor exige um keystore PKCS12 (`SERVER_TLS_KEYSTORE_PATH` e `SERVER_TLS_KEYSTORE_PASSWORD`) com certificado cujo nome corresponda ao DNS usado pelo cliente. Em desenvolvimento local, a configuração de exemplo usa TCP sem TLS.
+1. Configure o MySQL e o arquivo `.env` conforme as seções anteriores.
+2. Instale e selecione o JDK 26. O projeto compila com `--release 26`; no VS Code, confira **Java: Configure Java Runtime** e associe o projeto a `JavaSE-26`.
+3. Execute `mvn clean compile` para compilar o projeto.
+4. No painel **Run and Debug**, escolha **Servidor local** e inicie-o. Deixe o servidor rodando.
+5. Escolha **Criar conta (motorista/admin)** para abrir o formulário de cadastro inicial. Selecione `ADMIN` para a conta administrativa; senhas precisam ter pelo menos 10 caracteres e são guardadas como hash.
+6. Escolha **Cliente local** para abrir a interface. Entre com a conta ADMIN e use **Administração > Gerenciar tabelas** para consultar, adicionar, editar e excluir registros nas cinco tabelas.
 
-No VS Code, os três pontos de entrada podem ser iniciados pelas classes Java correspondentes. A tela de criação de conta é apenas para configuração administrativa; o usuário final opera o cliente pela interface Swing.
+As configurações de execução carregam `.env` tanto no servidor quanto no cadastro de contas e no cliente. Em cada computador, crie o próprio `.env`; nunca compartilhe esse arquivo. Para desenvolvimento local, TLS fica desativado. Para conexões remotas, configure o keystore e habilite TLS no cliente e no servidor.
 
 ## 6. Divisão de responsabilidades
 
