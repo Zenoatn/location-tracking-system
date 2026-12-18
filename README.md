@@ -1,61 +1,274 @@
-# Location Tracking System
+Location Tracking System
+Sistema de acompanhamento do Transporte Circular do Instituto Mauá de Tecnologia
+<p align="center">
+<strong>{=html}Aplicação desktop cliente-servidor para consulta de
+veículos, horários e acompanhamento das viagens do Transporte
+Circular.</strong>{=html}
+</p>
+Sobre o projeto
+O Location Tracking System é uma aplicação desenvolvida em Java para
+apoiar os usuários do Transporte Circular do Instituto Mauá de
+Tecnologia. O sistema reúne funcionalidades para motoristas, passageiros
+e administração em uma solução integrada, com comunicação
+cliente-servidor e persistência de dados em MySQL.
 
-Sistema de acompanhamento em tempo real do Transporte Circular do Instituto Mauá de Tecnologia.
+A ideia do projeto surgiu a partir de pesquisas de satisfação realizadas
+na disciplina de Estatística. Entre as sugestões apresentadas pelos
+participantes estava a possibilidade de consultar informações do
+transporte e acompanhar os veículos em operação.
 
-## 1. Sobre o projeto
+A aplicação oferece interfaces específicas para os diferentes perfis de
+usuário e centraliza o processamento das operações no servidor.
+Principais funcionalidades
+- Autenticação de usuários e gerenciamento de contas.
+- Cadastro e administração de motoristas e usuários administrativos.
+- Interface do colaborador/motorista para operações relacionadas às
+  viagens.
+- Início e encerramento de viagens.
+- Compartilhamento e registro das coordenadas informadas durante uma
+  viagem.
+- Consulta de veículos em operação.
+- Consulta de horários do transporte.
+- Visualização de informações de espera e disponibilidade, conforme o
+  fluxo da aplicação.
+- Reserva de veículo, declaração e cancelamento de espera pelo cliente
+  do colaborador.
+- Interface do passageiro com consulta de veículos, horários, espera e
+  mapa.
+- Administração de registros nas tabelas do sistema.
+- Interface com suporte a cinco idiomas.
+- Exportação criptografada de texto.
+- Integração opcional com serviços do Google Maps para visualização e
+  cálculo de rotas.
+Sobre a localização: o sistema registra e compartilha as
+coordenadas fornecidas pelo motorista pela interface. A atualização
+não deve ser descrita como captura automática por GPS do dispositivo.
+A disponibilidade de mapa e cálculo de rotas depende da configuração
+das respectivas chaves de API e de coordenadas válidas.
 
-O Location Tracking System é uma aplicação Cliente-Servidor desenvolvida em Java, cujo objetivo é permitir que alunos e demais usuários acompanhem a localização dos veículos do Transporte Circular do Instituto Mauá de Tecnologia.
+Tecnologias utilizadas
+  Tecnologia         Utilização
+  Java               Linguagem principal da aplicação
+Java Swing         Construção das interfaces gráficas
+Java Sockets       Comunicação entre cliente e servidor
+Threads            Tratamento concorrente das conexões
+JSON               Formato das mensagens do protocolo
+Gson               Serialização e desserialização de mensagens JSON
+MySQL 8            Banco de dados relacional
+JDBC               Integração entre Java e MySQL
+DAO                Organização da camada de acesso a dados
+Maven              Gerenciamento de dependências e build
+TLS / PKCS12       Proteção da comunicação remota, quando habilitada
+Google Maps APIs   Recursos opcionais de mapa e rotas
+Arquitetura
+O projeto utiliza uma arquitetura cliente-servidor, organizada em
+camadas para separar interface, comunicação, regras de negócio e
+persistência.
+┌─────────────────────────────┐
+│       CLIENT APPLICATION   │
+│                             │
+│  Driver App | Passenger App │
+│  Java Swing                 │
+└──────────────┬──────────────┘
+               │
+               │ Java Sockets
+               │ JSON / UTF-8
+               ▼
+┌─────────────────────────────┐
+│           SERVER            │
+│                             │
+│  Server                     │
+│  ClientHandler              │
+│  RequestHandler             │
+│  Services / Business Rules  │
+└──────────────┬──────────────┘
+               │
+               │ JDBC
+               ▼
+┌─────────────────────────────┐
+│         DATAMANAGER         │
+│                             │
+│  DAOs                       │
+│  DatabaseConnection         │
+└──────────────┬──────────────┘
+               │
+               ▼
+┌─────────────────────────────┐
+│          MYSQL              │
+│       location_tracking     │
+└─────────────────────────────┘
+Camadas e responsabilidades
+Client
+Contém as interfaces gráficas e os componentes de comunicação utilizados
+pelos usuários. O projeto disponibiliza aplicações para o
+colaborador/motorista e para o passageiro.
+Server
+É responsável por receber conexões, encaminhar requisições, executar as
+regras de negócio e coordenar as operações do sistema. Cada conexão é
+tratada de forma independente, permitindo o atendimento concorrente de
+clientes.
+DataManager
+Centraliza o acesso ao banco de dados. Utiliza JDBC e classes DAO para
+executar consultas e operações de persistência, mantendo o acesso aos
+dados separado das interfaces e das regras de negócio.
+Model
+Agrupa as classes que representam as entidades e os objetos utilizados
+pela aplicação.
+Common
+Reúne estruturas compartilhadas entre cliente e servidor, incluindo os
+elementos do protocolo de comunicação.
+Comunicação cliente-servidor
+A comunicação é realizada por Java Sockets, com mensagens JSON
+codificadas em UTF-8 e processadas com Gson.
 
-O projeto surgiu a partir de pesquisas de satisfação realizadas na disciplina de Estatística, nas quais uma das principais sugestões dos participantes foi a implementação de uma plataforma para acompanhamento do transporte em tempo real.
+O protocolo padroniza a troca de informações entre as aplicações. Entre
+as operações contempladas estão:
+- LOGIN
+- START_TRIP
+- UPDATE_LOCATION
+- GET_ACTIVE_VEHICLES
+- GET_SCHEDULE
+- END_TRIP
+O servidor utiliza Threads para tratar conexões simultâneas. Dessa
+forma, diferentes clientes podem utilizar o sistema sem depender de um
+processamento estritamente sequencial das conexões.
 
-O sistema permitirá:
+A especificação detalhada das mensagens, campos e respostas deve ser
+consultada em
+[COMMUNICATION_PROTOCOL.md](docs/COMMUNICATION_PROTOCOL.md),
+quando disponível no repositório.
+Banco de dados
+O sistema utiliza MySQL 8 para armazenar as informações necessárias
+à operação.
 
-- Acompanhamento da localização dos veículos em tempo real.
-- Autenticação de motoristas.
-- Compartilhamento da localização durante as viagens.
-- Consulta dos veículos em operação.
-- Consulta de horários e itinerários do transporte.
-- Interface disponível em diferentes idiomas.
+A camada de persistência utiliza JDBC e o padrão DAO. O repositório
+contém scripts SQL para criação e configuração do banco, dados de
+demonstração e criação de um usuário específico para a aplicação.
 
-## 2. Tecnologias utilizadas
+Arquivos principais:
+  Arquivo                             Finalidade
+  database/schema.sql               Criação do schema e das tabelas
 
-| Tecnologia | Finalidade |
-|---|---|
-| Java | Desenvolvimento do cliente e servidor |
-| Java Swing | Interfaces gráficas |
-| Java Sockets | Comunicação Cliente-Servidor |
-| Threads | Atendimento simultâneo de clientes |
-| Gson | Serialização e leitura do protocolo JSON |
-| MySQL | Banco de dados |
-| JDBC | Comunicação com o banco |
-| Maven | Gerenciamento do projeto e dependências |
-| AWS | Hospedagem da aplicação |
+  database/sample-data.sql          Dados de demonstração (opcional)
 
-O cliente e o servidor trocam objetos JSON em linhas UTF-8 usando Gson, sobre Java Sockets.
-Gson é permitido pelo professor; outras dependências permanecem subordinadas aos requisitos do trabalho.
+  database/create-app-user.sql      Criação do usuário de aplicação com
+permissões limitadas
+database/README.md                Orientações adicionais e migrações
+O usuário dedicado à aplicação deve possuir somente as permissões
+necessárias para as operações do sistema. Evite utilizar a conta
+administrativa do MySQL na configuração da aplicação.
+Segurança
+O projeto contempla medidas para reduzir a exposição de credenciais e
+proteger operações:
+- Autenticação de usuários.
+- Senhas armazenadas como hash, e não em texto puro.
+- Configurações sensíveis fornecidas por variáveis de ambiente.
+- Arquivo .env local ignorado pelo Git.
+- Usuário dedicado do banco de dados com permissões restritas.
+- Suporte a comunicação TLS em conexões remotas, utilizando
+  certificado em formato PKCS12.
+Importante: para comunicação remota segura, TLS deve ser configurado
+tanto no cliente quanto no servidor, com certificado válido e nome
+compatível com o endereço DNS utilizado. Não exponha arquivos .env,
+senhas, keystores ou suas senhas no repositório.
+Requisitos
+Antes de executar o projeto, prepare o ambiente:
+- JDK 26.
+- Apache Maven compatível com o projeto (Maven 3.10.0 indicado na
+  configuração).
+- MySQL Server 8.0.
+- Git.
+- Visual Studio Code com Extension Pack for Java, ou outra IDE Java
+  compatível.
+O projeto está configurado para compilar com --release 26. Confirme
+que a IDE e o Maven estão utilizando o JDK 26.
+Instalação e configuração
+1. Clonar o repositório
+git clone https://github.com/Zenoatn/location-tracking-system.git
+cd location-tracking-system
+2. Configurar o banco de dados
+Inicie o MySQL Server e execute o script de criação do schema:
+SOURCE database/schema.sql;
+Opcionalmente, carregue os dados de demonstração:
+SOURCE database/sample-data.sql;
+Crie o usuário específico da aplicação executando
+database/create-app-user.sql. Antes de executar o script, substitua o
+marcador de senha por uma senha forte e exclusiva para seu ambiente.
+Execute o script de criação de usuário com uma conta administrativa do
+MySQL. Não utilize essa conta administrativa nas configurações da
+aplicação.
 
-## 3. Arquitetura do sistema
+3. Configurar as variáveis de ambiente
+Crie seu arquivo .env local a partir do exemplo:
 
-O projeto utiliza uma arquitetura Cliente-Servidor organizada em camadas.
+PowerShell:
+Copy-Item .env.example .env
+Edite o .env e informe os dados de conexão com o banco e as demais
+configurações exigidas pelo ambiente.
 
-### Client
-Responsável pelas interfaces gráficas e interação com os usuários.
+O Java não carrega arquivos .env automaticamente. As configurações de
+execução do projeto no VS Code carregam esse arquivo por meio do
+depurador Java. Em outras IDEs ou formas de execução, configure as
+variáveis de ambiente no próprio ambiente de execução.
 
-### Server
-Responsável por receber requisições dos clientes, gerenciar conexões, processar operações e aplicar as regras de negócio.
+Nunca envie seu .env para o GitHub.
+4. Compilar o projeto
+Na raiz do repositório, execute:
+mvn clean compile
+5. Iniciar o servidor
+Inicie o servidor antes de abrir as aplicações cliente.
 
-### DataManager
-Responsável pelas operações de persistência, consultas e manipulação dos dados no MySQL.
+No VS Code, utilize a configuração Servidor local no painel Run
+and Debug, ou execute a classe:
+br.edu.maua.server.Server
+Mantenha o processo do servidor em execução enquanto os clientes
+estiverem conectados.
+6. Cadastrar uma conta
+Para realizar o cadastro inicial de uma conta de motorista ou
+administrador, execute:
+br.edu.maua.datamanager.DriverAccountSetup
+Selecione o perfil adequado no formulário. Para a conta administrativa
+inicial, selecione ADMIN. As senhas devem atender ao requisito mínimo
+de 10 caracteres e são armazenadas como hash.
+7. Abrir a aplicação cliente
+Com o servidor ativo e o banco configurado, execute a aplicação
+correspondente ao perfil:
 
-### Model
-Contém as classes que representam as entidades do sistema.
+Colaborador / motorista:
+br.edu.maua.client.driver.DriverApp
+Passageiro:
+br.edu.maua.client.passenger.PassengerApp
+A interface legada permanece disponível pela classe:
+br.edu.maua.client.ClientApp
+No VS Code, também é possível utilizar a configuração Cliente local
+no painel Run and Debug.
+Configuração de mapas e rotas
+Os recursos de mapa e cálculo de rotas dependem de chaves válidas das
+APIs do Google Maps e de coordenadas confirmadas no arquivo .env.
 
-### Common
-Contém estruturas compartilhadas entre cliente e servidor, incluindo o protocolo de comunicação.
+As configurações documentadas incluem:
+- MAPS_STATIC_API_KEY
+- GOOGLE_MAPS_ROUTES_API_KEY
+Consulte .env.example para verificar os nomes e formatos esperados das
+configurações. Habilite as APIs correspondentes no projeto Google Cloud
+e restrinja as chaves conforme as recomendações do provedor.
 
-## 4. Estrutura do projeto
+Sem essas chaves, os recursos que dependem dos serviços de mapas podem
+ficar indisponíveis; as demais funcionalidades do sistema continuam
+disponíveis.
+Comunicação remota com TLS
+Para conexões remotas, habilite TLS no cliente e no servidor:
+SERVER_TLS_ENABLED=true
+No servidor, configure também o caminho e a senha do keystore PKCS12:
+SERVER_TLS_KEYSTORE_PATH=
+SERVER_TLS_KEYSTORE_PASSWORD=
+Utilize um certificado cujo nome corresponda ao DNS utilizado pelo
+cliente. Mantenha o keystore e sua senha fora do controle de versão.
 
-```text
+Em ambiente local de desenvolvimento, a configuração de exemplo utiliza
+TCP sem TLS. Não utilize essa configuração sem criptografia em redes não
+confiáveis.
+Estrutura do repositório
 location-tracking-system/
 │
 ├── src/
@@ -64,182 +277,82 @@ location-tracking-system/
 │   │   │   ├── client/
 │   │   │   │   ├── interfaces/
 │   │   │   │   └── communication/
-│   │   │   │
 │   │   │   ├── server/
 │   │   │   │   ├── services/
 │   │   │   │   ├── Server.java
 │   │   │   │   ├── ClientHandler.java
 │   │   │   │   └── RequestHandler.java
-│   │   │   │
 │   │   │   ├── datamanager/
 │   │   │   │   ├── dao/
 │   │   │   │   └── DatabaseConnection.java
-│   │   │   │
 │   │   │   ├── model/
 │   │   │   └── common/
 │   │   │       └── protocol/
-│   │   │
 │   │   └── resources/
 │   │       └── languages/
-│   │
 │   └── test/
 │       └── java/
 │
 ├── database/
 │   ├── schema.sql
+│   ├── sample-data.sql
+│   ├── create-app-user.sql
 │   └── README.md
 │
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── COMMUNICATION_PROTOCOL.md
-│   └── DEVELOPMENT_GUIDE.md
+│   ├── DEVELOPMENT_GUIDE.md
+│   └── ...
 │
-├── .gitignore
 ├── .env.example
+├── .gitignore
 ├── pom.xml
 └── README.md
-```
+Executar e utilizar
+Para utilizar o sistema localmente, siga esta ordem:
+1. Inicie o MySQL.
+2. Configure o schema e o usuário de aplicação.
+3. Configure as variáveis de ambiente.
+4. Compile o projeto com Maven.
+5. Inicie o servidor.
+6. Cadastre ou utilize uma conta válida.
+7. Abra a aplicação de motorista/colaborador ou passageiro.
+8. Utilize as funcionalidades disponíveis de acordo com o perfil
+   autenticado.
+O servidor deve permanecer ativo para que os clientes possam realizar
+operações que dependem da comunicação com ele.
+Documentação adicional
+Consulte os documentos presentes em docs/ e database/ para
+informações complementares sobre:
+- Arquitetura da aplicação.
+- Protocolo de comunicação.
+- Orientações de desenvolvimento.
+- Estrutura e configuração do banco de dados.
+- Implantação e configuração de ambiente.
+Status do projeto
+Projeto concluído e operacional.
 
-## 5. Configuração do ambiente
+O Location Tracking System foi desenvolvido como uma aplicação
+integrada, com cliente, servidor e banco de dados, e encontra-se
+funcional para utilização conforme as configurações do ambiente.
 
-### Requisitos
+Os recursos que dependem de serviços externos, como mapas e rotas,
+exigem as respectivas chaves de API. Para execução remota com
+comunicação protegida, é necessário configurar TLS e os certificados
+correspondentes.
+Contexto acadêmico
+Projeto desenvolvido no âmbito da graduação em Engenharia da
+Computação do Instituto Mauá de Tecnologia, com foco na aplicação
+prática de conceitos de programação, redes de computadores, arquitetura
+cliente-servidor, concorrência, banco de dados e desenvolvimento de
+interfaces gráficas.
+Autor e repositório
+GitHub: Zenoatn
 
-- JDK 21 ou superior.
-- Apache Maven 3.10.0.
-- MySQL Server 8.0.
-- Visual Studio Code.
-- Extension Pack for Java.
-- Git.
-
-### Clonar o repositório
-
-```bash
-git clone URL_DO_REPOSITORIO
-cd location-tracking-system
-```
-
-### Compilar o projeto
-
-```bash
-mvn clean compile
-```
-
-### Configurar o banco de dados
-
-O projeto inclui os scripts necessários em `database/`:
-
-```sql
-CREATE DATABASE location_tracking;
-```
-
-Execute `database/schema.sql` em uma instalação nova. Para atualizar uma instalação criada com o schema anterior, siga a migração descrita em `database/README.md`.
-1. Inicie o MySQL Server e conecte-se pelo MySQL Workbench.
-2. Abra e execute `database/schema.sql`. Ele cria o banco `location_tracking` e as cinco tabelas do sistema.
-3. Para carregar veículos e horários de demonstração, execute `database/sample-data.sql` (opcional).
-4. Abra `database/create-app-user.sql`, substitua o marcador de senha por uma senha forte local e execute-o usando uma conta administradora do MySQL. Ele cria um usuário dedicado com somente permissões `SELECT`, `INSERT`, `UPDATE` e `DELETE` no schema do projeto.
-
-### Configurar variáveis de ambiente
-
-O Java não lê arquivos `.env` sozinho. As configurações de execução do VS Code deste projeto carregam `.env` por meio do depurador Java. Em PowerShell, crie seu arquivo local a partir do exemplo:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Edite `.env` e defina a mesma senha local configurada em `database/create-app-user.sql`. O arquivo `.env` é ignorado pelo Git e não deve ser enviado ao repositório. Não coloque credenciais no código-fonte.
-
-### Executar localmente no VS Code
-
-1. Crie o schema executando `database/schema.sql` e, para horários de demonstração, `database/sample-data.sql`.
-2. Configure as variáveis de ambiente em um terminal/perfil de execução local.
-3. Execute `br.edu.maua.server.Server`.
-4. Execute `br.edu.maua.datamanager.DriverAccountSetup` para cadastrar um motorista pela tela Swing. A senha é gravada somente como hash.
-5. Execute `br.edu.maua.client.driver.DriverApp` para o colaborador ou `br.edu.maua.client.passenger.PassengerApp` para o passageiro. `br.edu.maua.client.ClientApp` permanece disponível como interface legada.
-
-Para uma conexão remota, configure `SERVER_TLS_ENABLED=true` no cliente e no servidor. O servidor exige um keystore PKCS12 (`SERVER_TLS_KEYSTORE_PATH` e `SERVER_TLS_KEYSTORE_PASSWORD`) com certificado cujo nome corresponda ao DNS usado pelo cliente. Em desenvolvimento local, a configuração de exemplo usa TCP sem TLS.
-1. Configure o MySQL e o arquivo `.env` conforme as seções anteriores.
-2. Instale e selecione o JDK 26. O projeto compila com `--release 26`; no VS Code, confira **Java: Configure Java Runtime** e associe o projeto a `JavaSE-26`.
-3. Execute `mvn clean compile` para compilar o projeto.
-4. No painel **Run and Debug**, escolha **Servidor local** e inicie-o. Deixe o servidor rodando.
-5. Escolha **Criar conta (motorista/admin)** para abrir o formulário de cadastro inicial. Selecione `ADMIN` para a conta administrativa; senhas precisam ter pelo menos 10 caracteres e são guardadas como hash.
-6. Escolha **Cliente local** para abrir a interface. Entre com a conta ADMIN e use **Administração > Gerenciar tabelas** para consultar, adicionar, editar e excluir registros nas cinco tabelas.
-
-As configurações de execução carregam `.env` tanto no servidor quanto no cadastro de contas e no cliente. Em cada computador, crie o próprio `.env`; nunca compartilhe esse arquivo. Para desenvolvimento local, TLS fica desativado. Para conexões remotas, configure o keystore e habilite TLS no cliente e no servidor.
-
-## 6. Divisão de responsabilidades
-
-| Integrante | Responsabilidade |
-|---|---|
-| DB | Modelagem do banco, scripts SQL, JDBC e DAOs |
-| Server | Servidor Java, Sockets, Threads, serviços e AWS |
-| Client | Interfaces gráficas, comunicação e interação com usuários |
-
-As classes `Model` e `Common` são compartilhadas entre os integrantes e suas alterações devem ser discutidas antes da implementação.
-
-## 7. Comunicação Cliente-Servidor
-
-A comunicação será realizada através de Java Sockets.
-
-Cada conexão será gerenciada por uma Thread independente, permitindo o atendimento simultâneo de múltiplos clientes.
-
-Operações previstas:
-
-- LOGIN
-- START_TRIP
-- UPDATE_LOCATION
-- GET_ACTIVE_VEHICLES
-- GET_SCHEDULE
-- END_TRIP
-
-A especificação detalhada do protocolo estará disponível em `docs/COMMUNICATION_PROTOCOL.md`.
-
-## 8. Controle de versão
-
-O desenvolvimento será realizado através do Git e GitHub.
-
-Branches principais:
-
-- `main`: versão estável.
-- `develop`: integração das funcionalidades.
-- `feature/server`: desenvolvimento do servidor.
-- `feature/database`: desenvolvimento do banco.
-- `feature/client`: desenvolvimento do cliente.
-
-As funcionalidades deverão ser integradas através de Pull Requests.
-
-## 9. Status do desenvolvimento
-
-- [x] Configuração inicial do Maven.
-- [x] Estrutura inicial dos pacotes.
-- [x] Servidor TCP aceita conexões concorrentes usando Threads.
-- [x] Contrato JSON por linha documentado e processado com Gson.
-- [x] Instalação do MySQL Server.
-- [x] Esquema MySQL inicial, DAOs e consultas JDBC para veículos e horários.
-- [x] Autenticação de motorista, início/fim de viagem e registro de coordenadas implementados.
-- [x] Cliente Swing com atualização de veículos/horários e ações do motorista.
-- [x] Componentes Swing exigidos, cinco idiomas, leitura/escrita de texto e exportação criptografada implementados.
-- [ ] Captura automática de localização de um dispositivo GPS (a interface atual recebe coordenadas do motorista).
-- [ ] Compilação e demonstração integrada (ainda não verificadas neste ambiente).
-- [ ] Revisão final do modelo e dos dados de demonstração.
-- [ ] Documentação técnica completa em formato ABNT e apresentação PowerPoint.
-- [ ] Configuração de certificados TLS e JDBC TLS para uso remoto.
-- [ ] Implantação AWS (ver `docs/DEPLOYMENT_AWS.md`); nenhum recurso foi criado.
-- [ ] Apresentação e entrega em 01/12/2026.
-
-O código assinalado como implementado ainda precisa de compilação e demonstração com MySQL. Esta cópia de trabalho ainda não foi verificada em execução.
-
-O estado por requisito da especificação da disciplina está acompanhado em
-[`docs/REQUIREMENTS_TRACEABILITY.md`](docs/REQUIREMENTS_TRACEABILITY.md).
-
-### Clientes do projeto
-
-- O cliente do colaborador recupera estado, reserva veículo, declara/cancela espera e inicia/encerra viagens.
-- O cliente do passageiro mostra veículos, mapa estático, espera e consulta de horários.
-- A localização disponível é informada manualmente e identificada como tal; nenhuma coordenada é inventada.
-- Maps/ETA exigem `MAPS_STATIC_API_KEY`, `GOOGLE_MAPS_ROUTES_API_KEY` e coordenadas confirmadas em `.env.example`. Sem configuração, as funções restantes continuam disponíveis.
-
-Integração baseada nas documentações oficiais [Maps Static API](https://developers.google.com/maps/documentation/maps-static/start) e [Routes API](https://developers.google.com/maps/documentation/routes/compute_route_directions).
-
-## 10. Objetivo
-
-Desenvolver uma solução funcional, organizada e escalável que melhore a experiência dos usuários do Transporte Circular do Instituto Mauá de Tecnologia, oferecendo acesso às informações do transporte e acompanhamento dos veículos em operação.
+Repositório: Location Tracking
+System
+<p align="center">
+Desenvolvido como projeto acadêmico de Engenharia da Computação ---
+Instituto Mauá de Tecnologia.
+</p>
